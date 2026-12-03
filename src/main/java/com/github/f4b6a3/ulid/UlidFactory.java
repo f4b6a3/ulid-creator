@@ -232,8 +232,11 @@ public final class UlidFactory {
 	 * @param time the current time in milliseconds, measured from the UNIX epoch of
 	 *             1970-01-01T00:00Z (UTC)
 	 * @return a ULID
+	 * @throws IllegalArgumentException if the time is negative or greater than
+	 *                                  2^48-1
 	 */
 	public Ulid create(final long time) {
+		Ulid.checkTime(time);
 		lock.lock();
 		try {
 			return this.ulidFunction.apply(time);
