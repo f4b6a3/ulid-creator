@@ -172,12 +172,7 @@ public final class Ulid implements Serializable, Comparable<Ulid> {
 	public Ulid(long time, byte[] random) {
 
 		// The time component has 48 bits.
-		if ((time & 0xffff000000000000L) != 0) {
-			// ULID specification:
-			// "Any attempt to decode or encode a ULID larger than this (time > 2^48-1)
-			// should be rejected by all implementations, to prevent overflow bugs."
-			throw new IllegalArgumentException("Invalid time value"); // overflow or negative time!
-		}
+		checkTime(time);
 		// The random component has 80 bits (10 bytes).
 		if (random == null || random.length != RANDOM_BYTES) {
 			throw new IllegalArgumentException("Invalid random bytes"); // null or wrong length!
@@ -241,6 +236,7 @@ public final class Ulid implements Serializable, Comparable<Ulid> {
 	 * @since 5.2.0
 	 */
 	public static Ulid min(long time) {
+		checkTime(time);
 		return new Ulid((time << 16) | 0x0000L, 0x0000000000000000L);
 	}
 
@@ -262,6 +258,7 @@ public final class Ulid implements Serializable, Comparable<Ulid> {
 	 * @since 5.2.0
 	 */
 	public static Ulid max(long time) {
+		checkTime(time);
 		return new Ulid((time << 16) | 0xffffL, 0xffffffffffffffffL);
 	}
 
@@ -774,6 +771,16 @@ public final class Ulid implements Serializable, Comparable<Ulid> {
 		chars[0x19] = alphabet[(int) (random1 & 0b11111)];
 
 		return new String(chars);
+	}
+
+	// The time component has 48 bits.
+	static void checkTime(final long time) {
+		if ((time & 0xffff000000000000L) != 0) {
+			// ULID specification:
+			// "Any attempt to decode or encode a ULID larger than this (time > 2^48-1)
+			// should be rejected by all implementations, to prevent overflow bugs."
+			throw new IllegalArgumentException("Invalid time value"); // overflow or negative time!
+		}
 	}
 
 	static char[] toCharArray(String string) {
