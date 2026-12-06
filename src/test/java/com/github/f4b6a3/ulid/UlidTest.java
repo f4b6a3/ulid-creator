@@ -845,4 +845,42 @@ public class UlidTest extends UlidFactoryTest {
 		}
 		return new String(output);
 	}
+
+	@Test
+	public void testMinAndMaxRejectInvalidTime() {
+		final long[] invalid = { -1L, 0x0001000000000000L, Long.MAX_VALUE, Long.MIN_VALUE };
+		for (long time : invalid) {
+			try {
+				Ulid.min(time);
+				fail("min(" + time + ") should throw");
+			} catch (IllegalArgumentException expected) {
+			}
+			try {
+				Ulid.max(time);
+				fail("max(" + time + ") should throw");
+			} catch (IllegalArgumentException expected) {
+			}
+		}
+		final long limit = 0x0000ffffffffffffL;
+		assertEquals(limit, Ulid.min(limit).getTime());
+		assertEquals(limit, Ulid.max(limit).getTime());
+		assertEquals(0L, Ulid.min(0L).getTime());
+	}
+
+	@Test
+	public void testFactoryCreateRejectsInvalidTime() {
+		final long[] invalid = { -1L, 0x0001000000000000L };
+		for (long time : invalid) {
+			try {
+				UlidFactory.newInstance(new Random()).create(time);
+				fail("create(" + time + ") should throw");
+			} catch (IllegalArgumentException expected) {
+			}
+			try {
+				UlidFactory.newMonotonicInstance(new Random()).create(time);
+				fail("monotonic create(" + time + ") should throw");
+			} catch (IllegalArgumentException expected) {
+			}
+		}
+	}
 }
